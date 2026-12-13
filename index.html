@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>주일 광고 큐카드</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: #d2d2d7;
+      --accent: #0066cc;
+      --hl-blue-bg: #e0f2fe;
+      --hl-blue-text: #0369a1;
+      --hl-orange-bg: #ffedd5;
+      --hl-orange-text: #c2410c;
+      --base-font-size: 20px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --text: #f5f5f7;
+        --text-secondary: #98989d;
+        --border: #38383a;
+        --accent: #2997ff;
+        --hl-blue-bg: rgba(14, 165, 233, 0.22);
+        --hl-blue-text: #7dd3fc;
+        --hl-orange-bg: rgba(249, 115, 22, 0.22);
+        --hl-orange-text: #fdba74;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --text: #f5f5f7;
+      --text-secondary: #98989d;
+      --border: #38383a;
+      --accent: #2997ff;
+      --hl-blue-bg: rgba(14, 165, 233, 0.22);
+      --hl-blue-text: #7dd3fc;
+      --hl-orange-bg: rgba(249, 115, 22, 0.22);
+      --hl-orange-text: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* 상단 네비게이션 바 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34c759;
+    }
+
+    .sync-dot.syncing { background: #ff9f0a; }
+    .sync-dot.error { background: #ff3b30; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.active-tab {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      max-width: 920px;
+      margin: 24px auto;
+      padding: 0 20px 80px;
+    }
+
+    /* 큐카드 뷰어 */
+    .cuecard-header {
+      margin-bottom: 20px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .cuecard-date {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .cuecard-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cue-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 26px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .cue-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 0 0 12px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cue-body {
+      font-size: var(--base-font-size);
+      line-height: 1.75;
+      letter-spacing: -0.015em;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    /* 강조 하이라이트 스타일 */
+    .hl-key {
+      background-color: var(--hl-blue-bg);
+      color: var(--hl-blue-text);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .hl-action {
+      background-color: var(--hl-orange-bg);
+      color: var(--hl-orange-text);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      font-weight: 700;
+    }
+
+    /* 편집기 영역 */
+    .editor-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .editor-box.visible { display: block; }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    textarea {
+      min-height: 440px;
+      resize: vertical;
+    }
+
+    .helper-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .helper-tip {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* 인쇄 및 PDF 출력 최적화 */
+    @media print {
+      header, .editor-box { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .cue-section { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>📋 주일 광고 큐카드</h1>
+    <span class="sync-badge" id="syncStatus">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">동기화 준비됨</span>
+    </span>
+  </div>
+
+  <div class="controls">
+    <button id="tabViewer" class="active-tab" onclick="switchMode('viewer')">아이패드 뷰어</button>
+    <button id="tabEditor" onclick="switchMode('editor')">내용 편집</button>
+    <button onclick="changeFontSize(-2)" title="글자 작게">가-</button>
+    <button onclick="changeFontSize(2)" title="글자 크게">가+</button>
+    <button onclick="toggleTheme()" title="화면 테마 전환">테마</button>
+    <button onclick="fetchFromCloud(true)" title="최신 내용 불러오기">↻ 새로고침</button>
+    <button onclick="window.print()" title="PDF 저장 및 인쇄">PDF / 인쇄</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 아이패드 큐카드 뷰어 모드 -->
+  <div id="viewerContainer">
+    <div class="cuecard-header">
+      <div class="cuecard-date" id="viewDate">2026. 12. 13. 주일 예배</div>
+      <h2 class="cuecard-title" id="viewTitle">주일 광고 전체 대본</h2>
+    </div>
+    <div class="card-list" id="cardList"></div>
+  </div>
+
+  <!-- 2. 작성 및 클라우드 동기화 편집기 모드 -->
+  <div id="editorContainer" class="editor-box">
+    <div class="form-group">
+      <label>예배 날짜 / 표기</label>
+      <input type="text" id="inputDate" placeholder="예: 2026. 12. 13. 주일 예배" />
+    </div>
+    <div class="form-group">
+      <label>큐카드 제목</label>
+      <input type="text" id="inputTitle" placeholder="예: 주일 광고 전체 대본" />
+    </div>
+    <div class="form-group">
+      <label>대본 본문 (섹션 구분은 --- 로 입력)</label>
+      <div class="helper-bar">
+        <button type="button" onclick="wrapSelection('**', '**')">파란색 강조 (**핵심**)</button>
+        <button type="button" onclick="wrapSelection('(', ')')">주황색 액션 ((진행멘트))</button>
+        <button type="button" onclick="insertDivider()">섹션 나누기 (---)</button>
+      </div>
+      <textarea id="inputContent"></textarea>
+      <div class="helper-tip">
+        • 첫 줄에 <strong># 소제목</strong>을 적으면 카드 상단 제목으로 표시됩니다.<br/>
+        • <strong>**단어**</strong>는 파란색 핵심 정보로, <strong>(괄호 내용)</strong>은 주황색 진행 액션으로 자동 변환됩니다.
+      </div>
+    </div>
+    <div class="form-group">
+      <label>관리자 PIN (Vercel 환경변수 ADMIN_PIN 설정 시 입력)</label>
+      <input type="password" id="inputPin" placeholder="비밀번호 미설정 시 비워두세요" />
+    </div>
+    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button type="button" onclick="switchMode('viewer')">취소</button>
+      <button type="button" class="primary" onclick="saveToCloud()">☁️ 클라우드 저장 및 동기화</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  // 기본 샘플 데이터 (최초 배포 시 클라우드가 비어있을 때 표시)
+  const DEFAULT_DATA = {
+    date: "2026. 12. 13. 주일 예배",
+    title: "뉴사운드교회 주일 광고 큐카드",
+    content: `# 오프닝 & 영상
+할렐루야! 오늘 예배의 자리에 나오신 모든 성도님을 주님의 이름으로 환영하고 축복합니다.
+광고에 앞서 준비된 **라이프 파티 영상**을 먼저 함께 보시겠습니다. (영상 송출 대기)
+
+---
+# 1. 라이프 파티 (연말 전도 축제)
+영상으로 보신 것처럼, 2026년의 대미를 장식하는 **7가지 라이프 파티**가 진행됩니다.
+신나는 파티와 만남 속에서 예수님의 사랑과 귀한 복음을 함께 나누고 누리며 전하길 원합니다. (화면 일정표 안내)
+
+1) LOVE SOUND : **12/19(토) 오후 1:30**
+2) WHITE CHRISTMAS VILLAGE : **12/20(주일) 오전 11:00**
+3) 웃으면 안 되는 예수님 생일파티 : **12/20(주일) 오후 5:00**
+4) ㅇㄷ? : **12/21(월) 오후 6:30**
+5) THE PRIVATE TABLE : **12/24(목) 오후 7:40**
+6) OFF & ON : **12/26(토) 오후 1:00**
+7) GOLDEN DAYS : **12/26(토) 오후 6:00**
+
+---
+# 2. 세대통합예배 드림 페스티벌
+다음 주일인 **12월 20일**에는 라이프 파티 성탄 예배 **<화이트 크리스마스 빌리지>**로 드립니다.
+장소는 **워십홀**이며, **12월 한 달간은 Room 120 예배가 없으니** 착오 없으시길 바랍니다.
+
+---
+# 3. 연말 예배 안내
+연말 예배 일정을 안내해 드립니다.
+성탄절 예배는 **12월 25일 금요일 오전 11시**, 송구영신예배는 **12월 31일 목요일 밤 10시**에 드립니다. 함께 모여 한 해를 은혜로 마무리하시기 바랍니다.
+
+---
+# 4. 새가족 환영
+오늘 우리 교회를 처음 방문하신 성도님을 진심으로 환영합니다.
+예배를 마치신 후 **3번 문 앞 웰컴룸**으로 오시면 새가족 등록과 안내를 받으실 수 있습니다.
+
+---
+# 5. 교적구분기호 안내
+동명이인 성도님들을 위해 부여된 **교적구분기호**를 안내드립니다.
+연말정산 소득공제용 기부금영수증 발급에 어려움이 없도록, 헌금하실 때 **정확한 교적구분기호를 반드시 기재**해 주시기 바랍니다. 문의는 **교역자실**로 해주세요.
+
+---
+# 6. 주일 주차 안내 & 클로징
+주일 교회 건물(**마곡 M시그니처**) 주차장 이용 시 **지하 4층부터 우선 주차**해 주시기 바랍니다.
+또한 **지하 2층 '상가 전용 주차구역'**에는 주차하실 수 없으니 꼭 유의해 주시기 바랍니다.
+
+이상으로 주일 광고를 모두 마치겠습니다. 남은 한 주간도 주님 안에서 승리하시기 바랍니다. (인사 후 퇴장)`
+  };
+
+  let currentData = { ...DEFAULT_DATA };
+  let lastUpdatedAt = null;
+  let fontSize = parseInt(localStorage.getItem('cuecard_font_size') || '20', 10);
+
+  // 초기화
+  window.addEventListener('DOMContentLoaded', () => {
+    document.documentElement.style.setProperty('--base-font-size', fontSize + 'px');
+    const savedTheme = localStorage.getItem('cuecard_theme');
+    if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+    const savedPin = localStorage.getItem('cuecard_pin');
+    if (savedPin) document.getElementById('inputPin').value = savedPin;
+
+    renderViewer(currentData);
+    fetchFromCloud(false);
+
+    // 15초마다 백그라운드 자동 동기화 확인 (PC에서 수정 시 아이패드 자동 반영)
+    setInterval(() => {
+      const isEditing = document.getElementById('editorContainer').classList.contains('visible');
+      if (!isEditing) fetchFromCloud(false);
+    }, 15000);
+  });
+
+  // 상태 표시 업데이트
+  function setSyncStatus(state, text) {
+    const dot = document.getElementById('syncDot');
+    const label = document.getElementById('syncText');
+    dot.className = 'sync-dot ' + (state === 'syncing' ? 'syncing' : state === 'error' ? 'error' : '');
+    label.textContent = text;
+  }
+
+  // 클라우드에서 최신 데이터 불러오기
+  async function fetchFromCloud(showAlert) {
+    setSyncStatus('syncing', '동기화 확인 중...');
+    try {
+      const res = await fetch('/api/sync');
+      if (!res.ok) throw new Error('서버 응답 오류');
+      const result = await res.json();
+
+      if (result.data) {
+        if (result.updatedAt !== lastUpdatedAt) {
+          currentData = result.data;
+          lastUpdatedAt = result.updatedAt;
+          renderViewer(currentData);
+        }
+        const timeStr = new Date(result.updatedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('ok', `동기화 완료 (${timeStr})`);
+      } else {
+        setSyncStatus('ok', '기본 템플릿 (저장 대기)');
+      }
+    } catch (err) {
+      setSyncStatus('error', '오프라인 모드');
+      if (showAlert) alert('클라우드 연결을 확인해 주세요: ' + err.message);
+    }
+  }
+
+  // 클라우드에 저장하기
+  async function saveToCloud() {
+    const payload = {
+      date: document.getElementById('inputDate').value.trim(),
+      title: document.getElementById('inputTitle').value.trim(),
+      content: document.getElementById('inputContent').value
+    };
+    const pin = document.getElementById('inputPin').value.trim();
+    if (pin) localStorage.setItem('cuecard_pin', pin);
+
+    setSyncStatus('syncing', '클라우드 저장 중...');
+    try {
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': pin
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || '저장 실패');
+
+      currentData = payload;
+      lastUpdatedAt = result.updatedAt;
+      renderViewer(currentData);
+      switchMode('viewer');
+      setSyncStatus('ok', '방금 동기화됨');
+    } catch (err) {
+      setSyncStatus('error', '저장 실패');
+      alert(err.message);
+    }
+  }
+
+  // 텍스트 포맷팅 (**파란색 강조**, (주황색 액션))
+  function formatRichText(raw) {
+    let escaped = raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    // **강조** -> 파란색 하이라이트
+    escaped = escaped.replace(/\*\*(.+?)\*\*/g, '<span class="hl-key">$1</span>');
+    // (진행액션) -> 주황색 태그
+    escaped = escaped.replace(/\(([^()\n]+?)\)/g, '<span class="hl-action">($1)</span>');
+
+    return escaped;
+  }
+
+  // 뷰어 렌더링
+  function renderViewer(data) {
+    document.getElementById('viewDate').textContent = data.date || '';
+    document.getElementById('viewTitle').textContent = data.title || '주일 광고 큐카드';
+
+    const listEl = document.getElementById('cardList');
+    listEl.innerHTML = '';
+
+    const sections = (data.content || '').split(/\n---\n/);
+    sections.forEach((sec, idx) => {
+      const lines = sec.trim().split('\n');
+      if (!lines[0]) return;
+
+      let secTitle = `항목 ${idx + 1}`;
+      let bodyLines = lines;
+
+      if (lines[0].startsWith('#')) {
+        secTitle = lines[0].replace(/^#+\s*/, '').trim();
+        bodyLines = lines.slice(1);
+      }
+
+      const card = document.createElement('section');
+      card.className = 'cue-section';
+      card.innerHTML = `
+        <h3 class="cue-section-title">${secTitle}</h3>
+        <div class="cue-body">${formatRichText(bodyLines.join('\n').trim())}</div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  // 뷰어 / 편집 모드 전환
+  function switchMode(mode) {
+    const viewer = document.getElementById('viewerContainer');
+    const editor = document.getElementById('editorContainer');
+    const tabV = document.getElementById('tabViewer');
+    const tabE = document.getElementById('tabEditor');
+
+    if (mode === 'editor') {
+      document.getElementById('inputDate').value = currentData.date || '';
+      document.getElementById('inputTitle').value = currentData.title || '';
+      document.getElementById('inputContent').value = currentData.content || '';
+      viewer.style.display = 'none';
+      editor.classList.add('visible');
+      tabE.classList.add('active-tab');
+      tabV.classList.remove('active-tab');
+    } else {
+      editor.classList.remove('visible');
+      viewer.style.display = 'block';
+      tabV.classList.add('active-tab');
+      tabE.classList.remove('active-tab');
+    }
+  }
+
+  // 글자 크기 조절
+  function changeFontSize(delta) {
+    fontSize = Math.min(34, Math.max(14, fontSize + delta));
+    localStorage.setItem('cuecard_font_size', fontSize);
+    document.documentElement.style.setProperty('--base-font-size', fontSize + 'px');
+  }
+
+  // 라이트/다크 테마 전환
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('cuecard_theme', next);
+  }
+
+  // 에디터 텍스트 서식 도우미
+  function wrapSelection(before, after) {
+    const ta = document.getElementById('inputContent');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const selected = ta.value.substring(start, end) || '내용입력';
+    ta.setRangeText(before + selected + after, start, end, 'select');
+    ta.focus();
+  }
+
+  function insertDivider() {
+    const ta = document.getElementById('inputContent');
+    const pos = ta.selectionStart;
+    ta.setRangeText('\n---\n# 새 광고 항목\n', pos, pos, 'end');
+    ta.focus();
+  }
+</script>
+</body>
+</html>
